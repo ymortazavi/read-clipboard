@@ -18,27 +18,98 @@ SAMPLE_RATE = 44100
 # --------------------------------------------------------------------------- text
 
 
-def split_text(text: str, max_chars: int = 280) -> list[str]:
-    """Split text into sentence-ish segments no longer than max_chars."""
-    text = re.sub(r"[ \t]+", " ", text.replace("\r", "")).strip()
-    out: list[str] = []
-    for para in re.split(r"\n\s*\n|\n", text):
-        para = para.strip()
-        if not para:
+_ABBREVIATIONS = {
+    "mr", "mrs", "ms", "dr", "prof", "sr", "jr", "st", "mt", "vs", "etc", "eg", "ie",
+    "e.g", "i.e", "fig", "no", "vol", "approx", "inc", "ltd", "co", "corp", "dept",
+    "jan", "feb", "mar", "apr", "jun", "jul", "aug", "sep", "sept", "oct", "nov", "dec",
+    "u.s", "u.k", "a.m", "p.m", "ph.d", "cf", "al", "op", "ca",
+}
+# Sentence end: terminal punctuation, optional closing quotes/brackets, then whitespace.
+_SENT_END = re.compile(r"[.!?…]+[\"'”’)\]]*(?=\s)")
+_LIST_ITEM = re.compile(r"\s*(?:[-*•‣▪◦]|\d+[.)]|[a-zA-Z][.)])\s+")
+
+
+def _paragraphs(text: str) -> list[str]:
+    """Group lines into paragraphs. Hard-wrapped lines are joined back together;
+    blank lines, list items and headings (lines without terminal punctuation
+    followed by a new block) start a new paragraph."""
+    paras: list[str] = []
+    cur: list[str] = []
+    for line in text.split("\n"):
+        line = line.strip()
+        if not line:
+            if cur:
+                paras.append(" ".join(cur))
+                cur = []
             continue
-        sentences = re.split(r"(?<=[.!?;:…])[\"')\]]*\s+", para)
-        for s in sentences:
-            s = s.strip()
-            while len(s) > max_chars:
-                cut = s.rfind(",", 0, max_chars)
-                if cut < max_chars // 3:
-                    cut = s.rfind(" ", 0, max_chars)
-                if cut < max_chars // 3:
-                    cut = max_chars
-                out.append(s[: cut + 1].strip())
-                s = s[cut + 1 :].strip()
-            if s:
-                out.append(s)
+        if cur and _LIST_ITEM.match(line):
+            paras.append(" ".join(cur))
+            cur = []
+        cur.append(line)
+    if cur:
+        paras.append(" ".join(cur))
+    return paras
+
+
+def _sentences(para: str) -> list[str]:
+    out: list[str] = []
+    start = 0
+    for m in _SENT_END.finditer(para):
+        end = m.end()
+        nxt = para[end:].lstrip()[:1]
+        # next word starts lowercase -> mid-sentence ("here… then", unknown abbreviations)
+        if nxt.islower():
+            continue
+        before = para[start:m.start()]
+        if m.group().startswith(".") and len(m.group().rstrip("\"'”’)]")) == 1 and before.strip():
+            word = before.rsplit(None, 1)[-1].lower().lstrip("(\"'“‘")
+            # abbreviation ("Dr.", "e.g."), single initial ("J. Smith"),
+            # or a leading list number ("1. First item") -> not a boundary
+            if (
+                word in _ABBREVIATIONS
+                or (len(word) == 1 and word.isalpha())
+                or (word.isdigit() and not before.strip()[len(word):].strip())
+            ):
+                continue
+        s = para[start:end].strip()
+        if s:
+            out.append(s)
+        start = end
+    tail = para[start:].strip()
+    if tail:
+        out.append(tail)
+    return out
+
+
+def _split_long(s: str, max_chars: int) -> list[str]:
+    """Last resort for a single sentence too long for the model: split at clause
+    punctuation (; : , —), then whitespace."""
+    out: list[str] = []
+    while len(s) > max_chars:
+        cut = -1
+        for pat in (r"[;:]\s", r"[,—–]\s", r"\s"):
+            cands = [m.start() + 1 for m in re.finditer(pat, s[:max_chars])]
+            cands = [c for c in cands if c >= max_chars // 3]
+            if cands:
+                cut = cands[-1]
+                break
+        if cut < 0:
+            cut = max_chars
+        out.append(s[:cut].strip())
+        s = s[cut:].strip()
+    if s:
+        out.append(s)
+    return out
+
+
+def split_text(text: str, max_chars: int = 800) -> list[str]:
+    """Split text into whole sentences. Only sentences longer than max_chars
+    (rare; protects the model's context limit) are split further."""
+    text = re.sub(r"[ \t ]+", " ", text.replace("\r\n", "\n").replace("\r", "\n"))
+    out: list[str] = []
+    for para in _paragraphs(text):
+        for s in _sentences(para):
+            out.extend(_split_long(s, max_chars) if len(s) > max_chars else [s])
     return out
 
 
