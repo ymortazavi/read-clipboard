@@ -401,6 +401,8 @@ def main() -> None:
     ap.add_argument("--voice", default=d.voice)
     ap.add_argument("--ref-audio", default=d.ref_audio, help="'' to disable")
     ap.add_argument("--ref-text", default=d.ref_text, help="'' to disable")
+    ap.add_argument("--max-new-tokens", type=int, default=d.max_new_tokens,
+                    help="per-sentence audio token cap (server default truncates at ~23s)")
     a = ap.parse_args()
-    cfg = TTSConfig(a.url, a.model, a.voice, a.ref_audio or None, a.ref_text or None)
+    cfg = TTSConfig(a.url, a.model, a.voice, a.ref_audio or None, a.ref_text or None, a.max_new_tokens)
     ReaderApp(cfg).run(mouse=True)

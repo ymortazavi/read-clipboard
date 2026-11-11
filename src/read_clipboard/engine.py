@@ -183,6 +183,8 @@ class TTSConfig:
     voice: str = "default"
     ref_audio: str | None = "file:///voices/ltr_4446.wav"
     ref_text: str | None = "<transcript of ltr_4446.wav>"
+    # Server default caps output at ~23s of audio, truncating long sentences.
+    max_new_tokens: int = 4000
 
 
 class Synthesizer(threading.Thread):
@@ -217,6 +219,7 @@ class Synthesizer(threading.Thread):
             "response_format": "pcm",
             "stream": True,
             "stream_format": "audio",
+            "max_new_tokens": self.cfg.max_new_tokens,
         }
         if self.cfg.ref_audio:
             body["ref_audio"] = self.cfg.ref_audio
