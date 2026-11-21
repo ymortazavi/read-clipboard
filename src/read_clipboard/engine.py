@@ -178,7 +178,7 @@ class Clip:
 
 @dataclass
 class TTSConfig:
-    url: str = "http://192.0.2.1:4300/v1/audio/speech"
+    url: str = "http://192.0.2.1/v1/audio/speech"
     model: str = "fishaudio/drama-3"
     voice: str = "default"
     ref_audio: str | None = "file:///voices/ltr_4446.wav"

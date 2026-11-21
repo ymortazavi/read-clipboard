@@ -3,7 +3,7 @@
 TUI that watches the macOS clipboard and reads new copies aloud through a streaming TTS server.
 
 ```sh
-uv run read-clipboard                       # defaults to the drama-3 server on 192.0.2.1:4300
+uv run read-clipboard                       # defaults to the drama-3 server on 192.0.2.1
 uv run read-clipboard --ref-text "actual transcript of ltr_4446.wav"
 uv run read-clipboard --ref-audio '' --ref-text ''   # plain default voice
 ```
