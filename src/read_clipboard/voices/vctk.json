@@ -1,0 +1,659 @@
+{
+ "source": "CSTR VCTK Corpus, University of Edinburgh, via the sanchit-gandhi/vctk Hugging Face dataset",
+ "speakers": {
+  "p284": {
+   "gender": "M",
+   "accent": "Scottish",
+   "region": "Fife",
+   "text": "Six spoons of fresh snow peas, five thick slabs of blue cheese, and maybe a snack for her brother Bob."
+  },
+  "p231": {
+   "gender": "F",
+   "accent": "English",
+   "region": "Southern England",
+   "text": "Six spoons of fresh snow peas, five thick slabs of blue cheese, and maybe a snack for her brother Bob."
+  },
+  "p257": {
+   "gender": "F",
+   "accent": "English",
+   "region": "Southern England",
+   "text": "Six spoons of fresh snow peas, five thick slabs of blue cheese, and maybe a snack for her brother Bob."
+  },
+  "p244": {
+   "gender": "F",
+   "accent": "English",
+   "region": "Manchester",
+   "text": "Six spoons of fresh snow peas, five thick slabs of blue cheese, and maybe a snack for her brother Bob."
+  },
+  "p236": {
+   "gender": "F",
+   "accent": "English",
+   "region": "Manchester",
+   "text": "Six spoons of fresh snow peas, five thick slabs of blue cheese, and maybe a snack for her brother Bob."
+  },
+  "p302": {
+   "gender": "M",
+   "accent": "Canadian",
+   "region": "Montreal",
+   "text": "Six spoons of fresh snow peas, five thick slabs of blue cheese, and maybe a snack for her brother Bob."
+  },
+  "p314": {
+   "gender": "F",
+   "accent": "SouthAfrican",
+   "region": "Cape Town",
+   "text": "Six spoons of fresh snow peas, five thick slabs of blue cheese, and maybe a snack for her brother Bob."
+  },
+  "p340": {
+   "gender": "F",
+   "accent": "Irish",
+   "region": "Dublin",
+   "text": "Six spoons of fresh snow peas, five thick slabs of blue cheese, and maybe a snack for her brother Bob."
+  },
+  "p334": {
+   "gender": "M",
+   "accent": "American",
+   "region": "Chicago",
+   "text": "Six spoons of fresh snow peas, five thick slabs of blue cheese, and maybe a snack for her brother Bob."
+  },
+  "p269": {
+   "gender": "F",
+   "accent": "English",
+   "region": "Newcastle",
+   "text": "Six spoons of fresh snow peas, five thick slabs of blue cheese, and maybe a snack for her brother Bob."
+  },
+  "p279": {
+   "gender": "M",
+   "accent": "English",
+   "region": "Leicester",
+   "text": "Six spoons of fresh snow peas, five thick slabs of blue cheese, and maybe a snack for her brother Bob."
+  },
+  "p266": {
+   "gender": "F",
+   "accent": "Irish",
+   "region": "Athlone",
+   "text": "Six spoons of fresh snow peas, five thick slabs of blue cheese, and maybe a snack for her brother Bob."
+  },
+  "p292": {
+   "gender": "M",
+   "accent": "NorthernIrish",
+   "region": "Belfast",
+   "text": "The Greeks used to imagine that it was a sign from the gods to foretell war or heavy rain."
+  },
+  "p285": {
+   "gender": "M",
+   "accent": "Scottish",
+   "region": "Edinburgh",
+   "text": "Six spoons of fresh snow peas, five thick slabs of blue cheese, and maybe a snack for her brother Bob."
+  },
+  "p360": {
+   "gender": "M",
+   "accent": "American",
+   "region": "New Jersey",
+   "text": "Six spoons of fresh snow peas, five thick slabs of blue cheese, and maybe a snack for her brother Bob."
+  },
+  "p250": {
+   "gender": "F",
+   "accent": "English",
+   "region": "SE England",
+   "text": "Six spoons of fresh snow peas, five thick slabs of blue cheese, and maybe a snack for her brother Bob."
+  },
+  "p234": {
+   "gender": "F",
+   "accent": "Scottish",
+   "region": "West Dumfries",
+   "text": "Six spoons of fresh snow peas, five thick slabs of blue cheese, and maybe a snack for her brother Bob."
+  },
+  "p333": {
+   "gender": "F",
+   "accent": "American",
+   "region": "Indiana",
+   "text": "Six spoons of fresh snow peas, five thick slabs of blue cheese, and maybe a snack for her brother Bob."
+  },
+  "p260": {
+   "gender": "M",
+   "accent": "Scottish",
+   "region": "Orkney",
+   "text": "Six spoons of fresh snow peas, five thick slabs of blue cheese, and maybe a snack for her brother Bob."
+  },
+  "p361": {
+   "gender": "F",
+   "accent": "American",
+   "region": "New Jersey",
+   "text": "Six spoons of fresh snow peas, five thick slabs of blue cheese, and maybe a snack for her brother Bob."
+  },
+  "p318": {
+   "gender": "F",
+   "accent": "American",
+   "region": "Napa",
+   "text": "She can scoop these things into three red bags, and we can go meet her Wednesday at the train station."
+  },
+  "p312": {
+   "gender": "F",
+   "accent": "Canadian",
+   "region": "Hamilton",
+   "text": "Six spoons of fresh snow peas, five thick slabs of blue cheese, and maybe a snack for her brother Bob."
+  },
+  "p239": {
+   "gender": "F",
+   "accent": "English",
+   "region": "SW England",
+   "text": "Six spoons of fresh snow peas, five thick slabs of blue cheese, and maybe a snack for her brother Bob."
+  },
+  "p376": {
+   "gender": "M",
+   "accent": "Indian",
+   "region": "",
+   "text": "Six spoons of fresh snow peas, five thick slabs of blue cheese, and maybe a snack for her brother Bob."
+  },
+  "p336": {
+   "gender": "F",
+   "accent": "SouthAfrican",
+   "region": "Johannesburg",
+   "text": "Six spoons of fresh snow peas, five thick slabs of blue cheese, and maybe a snack for her brother Bob."
+  },
+  "p263": {
+   "gender": "M",
+   "accent": "Scottish",
+   "region": "Aberdeen",
+   "text": "Six spoons of fresh snow peas, five thick slabs of blue cheese, and maybe a snack for her brother Bob."
+  },
+  "p282": {
+   "gender": "F",
+   "accent": "English",
+   "region": "Newcastle",
+   "text": "Six spoons of fresh snow peas, five thick slabs of blue cheese, and maybe a snack for her brother Bob."
+  },
+  "p229": {
+   "gender": "F",
+   "accent": "English",
+   "region": "Southern England",
+   "text": "Six spoons of fresh snow peas, five thick slabs of blue cheese, and maybe a snack for her brother Bob."
+  },
+  "p363": {
+   "gender": "M",
+   "accent": "Canadian",
+   "region": "Toronto",
+   "text": "Six spoons of fresh snow peas, five thick slabs of blue cheese, and maybe a snack for her brother Bob."
+  },
+  "p326": {
+   "gender": "M",
+   "accent": "Australian",
+   "region": "English Sydney",
+   "text": "Six spoons of fresh snow peas, five thick slabs of blue cheese, and maybe a snack for her brother Bob."
+  },
+  "p258": {
+   "gender": "M",
+   "accent": "English",
+   "region": "Southern England",
+   "text": "Six spoons of fresh snow peas, five thick slabs of blue cheese, and maybe a snack for her brother Bob."
+  },
+  "p286": {
+   "gender": "M",
+   "accent": "English",
+   "region": "Newcastle",
+   "text": "Six spoons of fresh snow peas, five thick slabs of blue cheese, and maybe a snack for her brother Bob."
+  },
+  "p283": {
+   "gender": "F",
+   "accent": "Irish",
+   "region": "Cork",
+   "text": "Six spoons of fresh snow peas, five thick slabs of blue cheese, and maybe a snack for her brother Bob."
+  },
+  "p280": {
+   "gender": "F",
+   "accent": "Unknown",
+   "region": "France",
+   "text": "Six spoons of fresh snow peas, five thick slabs of blue cheese, and maybe a snack for her brother Bob."
+  },
+  "p339": {
+   "gender": "F",
+   "accent": "American",
+   "region": "Pennsylvania",
+   "text": "Six spoons of fresh snow peas, five thick slabs of blue cheese, and maybe a sack for her brother Bob."
+  },
+  "p317": {
+   "gender": "F",
+   "accent": "Canadian",
+   "region": "Hamilton",
+   "text": "Six spoons of fresh snow peas, five thick slabs of blue cheese, and maybe a snack for her brother Bob."
+  },
+  "p254": {
+   "gender": "M",
+   "accent": "English",
+   "region": "Surrey",
+   "text": "Six spoons of fresh snow peas, five thick slabs of blue cheese, and maybe a snack for her brother Bob."
+  },
+  "p267": {
+   "gender": "F",
+   "accent": "English",
+   "region": "Yorkshire",
+   "text": "Six spoons of fresh snow peas, five thick slabs of blue cheese, and maybe a snack for her brother Bob."
+  },
+  "p275": {
+   "gender": "M",
+   "accent": "Scottish",
+   "region": "Midlothian",
+   "text": "Six spoons of fresh snow peas, five thick slabs of blue cheese, and maybe a snack for her brother Bob."
+  },
+  "p237": {
+   "gender": "M",
+   "accent": "Scottish",
+   "region": "Fife",
+   "text": "Six spoons of fresh snow peas, five thick slabs of blue cheese, and maybe a snack for her brother Bob."
+  },
+  "p288": {
+   "gender": "F",
+   "accent": "Irish",
+   "region": "Dublin",
+   "text": "Six spoons of fresh snow peas, five thick slabs of blue cheese, and maybe a snack for her brother Bob."
+  },
+  "p240": {
+   "gender": "F",
+   "accent": "English",
+   "region": "Southern England",
+   "text": "Six spoons of fresh snow peas, five thick slabs of blue cheese, and maybe a snack for her brother Bob."
+  },
+  "p351": {
+   "gender": "F",
+   "accent": "NorthernIrish",
+   "region": "Derry",
+   "text": "Six spoons of fresh snow peas, five thick slabs of blue cheese, and maybe a snack for her brother Bob."
+  },
+  "p307": {
+   "gender": "F",
+   "accent": "Canadian",
+   "region": "Ontario",
+   "text": "Six spoons of fresh snow peas, five thick slabs of blue cheese, and maybe a snack for her brother Bob."
+  },
+  "p272": {
+   "gender": "M",
+   "accent": "Scottish",
+   "region": "Edinburgh",
+   "text": "Six spoons of fresh snow peas, five thick slabs of blue cheese, and maybe a snack for her brother Bob."
+  },
+  "p298": {
+   "gender": "M",
+   "accent": "Irish",
+   "region": "Tipperary",
+   "text": "Six spoons of fresh snow peas, five thick slabs of blue cheese, and maybe a snack for her brother Bob."
+  },
+  "p256": {
+   "gender": "M",
+   "accent": "English",
+   "region": "Birmingham",
+   "text": "Six spoons of fresh snow peas, five thick slabs of blue cheese, and maybe a snack for her brother Bob."
+  },
+  "p251": {
+   "gender": "M",
+   "accent": "Indian",
+   "region": "",
+   "text": "Six spoons of fresh snow peas, five thick slabs of blue cheese, and maybe a snack for her brother Bob."
+  },
+  "p311": {
+   "gender": "M",
+   "accent": "American",
+   "region": "Iowa",
+   "text": "Six spoons of fresh snow peas, five thick slabs of blue cheese, and maybe a snack for her brother Bob."
+  },
+  "p294": {
+   "gender": "F",
+   "accent": "American",
+   "region": "San Francisco",
+   "text": "Six spoons of fresh snow peas, five thick slabs of blue cheese, and maybe a snack for her brother Bob."
+  },
+  "p273": {
+   "gender": "M",
+   "accent": "English",
+   "region": "Suffolk",
+   "text": "Six spoons of fresh snow peas, five thick slabs of blue cheese, and maybe a snack for her brother Bob."
+  },
+  "p277": {
+   "gender": "F",
+   "accent": "English",
+   "region": "NE England",
+   "text": "Six spoons of fresh snow peas, five thick slabs of blue cheese, and maybe a snack for her brother Bob."
+  },
+  "p232": {
+   "gender": "M",
+   "accent": "English",
+   "region": "Southern England",
+   "text": "Six spoons of fresh snow peas, five thick slabs of blue cheese, and maybe a snack for her brother Bob."
+  },
+  "p247": {
+   "gender": "M",
+   "accent": "Scottish",
+   "region": "Argyll",
+   "text": "Six spoons of fresh snow peas, five thick slabs of blue cheese, and maybe a snack for her brother Bob."
+  },
+  "p249": {
+   "gender": "F",
+   "accent": "Scottish",
+   "region": "Aberdeen",
+   "text": "Six spoons of fresh snow peas, five thick slabs of blue cheese, and maybe a snack for her brother Bob."
+  },
+  "p287": {
+   "gender": "M",
+   "accent": "English",
+   "region": "York",
+   "text": "Six spoons of fresh snow peas, five thick slabs of blue cheese, and maybe a snack for her brother Bob."
+  },
+  "p261": {
+   "gender": "F",
+   "accent": "NorthernIrish",
+   "region": "Belfast",
+   "text": "Six spoons of fresh snow peas, five thick slabs of blue cheese, and maybe a snack for her brother Bob."
+  },
+  "p299": {
+   "gender": "F",
+   "accent": "American",
+   "region": "California",
+   "text": "Six spoons of fresh snow peas, five thick slabs of blue cheese, and maybe a snack for her brother Bob."
+  },
+  "p278": {
+   "gender": "M",
+   "accent": "English",
+   "region": "Cheshire",
+   "text": "Six spoons of fresh snow peas, five thick slabs of blue cheese, and maybe a snack for her brother Bob."
+  },
+  "p241": {
+   "gender": "M",
+   "accent": "Scottish",
+   "region": "Perth",
+   "text": "Six spoons of fresh snow peas, five thick slabs of blue cheese, and maybe a snack for her brother Bob."
+  },
+  "p253": {
+   "gender": "F",
+   "accent": "Welsh",
+   "region": "Cardiff",
+   "text": "Six spoons of fresh snow peas, five thick slabs of blue cheese, and maybe a snack for her brother Bob."
+  },
+  "p225": {
+   "gender": "F",
+   "accent": "English",
+   "region": "Southern England",
+   "text": "Six spoons of fresh snow peas, five thick slabs of blue cheese, and maybe a snack for her brother Bob."
+  },
+  "p345": {
+   "gender": "M",
+   "accent": "American",
+   "region": "Florida",
+   "text": "Six spoons of fresh snow peas, five thick slabs of blue cheese, and maybe a snack for her brother Bob."
+  },
+  "p362": {
+   "gender": "F",
+   "accent": "American",
+   "region": "",
+   "text": "Six spoons of fresh snow peas, five thick slabs of blue cheese, and maybe a snack for her brother Bob."
+  },
+  "p252": {
+   "gender": "M",
+   "accent": "Scottish",
+   "region": "Edinburgh",
+   "text": "Six spoons of fresh snow peas, five thick slabs of blue cheese, and maybe a snack for her brother Bob."
+  },
+  "p281": {
+   "gender": "M",
+   "accent": "Scottish",
+   "region": "Edinburgh",
+   "text": "Six spoons of fresh snow peas, five thick slabs of blue cheese, and maybe a snack for her brother Bob."
+  },
+  "p276": {
+   "gender": "F",
+   "accent": "English",
+   "region": "Oxford",
+   "text": "Six spoons of fresh snow peas, five thick slabs of blue cheese, and maybe a snack for her brother Bob."
+  },
+  "p305": {
+   "gender": "F",
+   "accent": "American",
+   "region": "Philadelphia",
+   "text": "Six spoons of fresh snow peas, five thick slabs of blue cheese, and maybe a snack for her brother Bob."
+  },
+  "p274": {
+   "gender": "M",
+   "accent": "English",
+   "region": "Essex",
+   "text": "Six spoons of fresh snow peas, five thick slabs of blue cheese, and maybe a snack for her brother Bob."
+  },
+  "p330": {
+   "gender": "F",
+   "accent": "American",
+   "region": "",
+   "text": "Six spoons of fresh snow peas, five thick slabs of blue cheese, and maybe a snack for her brother Bob."
+  },
+  "p303": {
+   "gender": "F",
+   "accent": "Canadian",
+   "region": "Toronto",
+   "text": "Six spoons of fresh snow peas, five thick slabs of blue cheese, and maybe a snack for her brother Bob."
+  },
+  "p230": {
+   "gender": "F",
+   "accent": "English",
+   "region": "Stockton-on-tees",
+   "text": "Six spoons of fresh snow peas, five thick slabs of blue cheese, and maybe a snack for her brother Bob."
+  },
+  "p347": {
+   "gender": "M",
+   "accent": "SouthAfrican",
+   "region": "Johannesburg",
+   "text": "Six spoons of fresh snow peas, five thick slabs of blue cheese, and maybe a snack for her brother Bob."
+  },
+  "p226": {
+   "gender": "M",
+   "accent": "English",
+   "region": "Surrey",
+   "text": "Six spoons of fresh snow peas, five thick slabs of blue cheese, and maybe a snack for her brother Bob."
+  },
+  "p308": {
+   "gender": "F",
+   "accent": "American",
+   "region": "Alabama",
+   "text": "Six spoons of fresh snow peas, five thick slabs of blue cheese, and maybe a snack for her brother Bob."
+  },
+  "p243": {
+   "gender": "M",
+   "accent": "English",
+   "region": "London",
+   "text": "Six spoons of fresh snow peas, five thick slabs of blue cheese, and maybe a snack for her brother Bob."
+  },
+  "p259": {
+   "gender": "M",
+   "accent": "English",
+   "region": "Nottingham",
+   "text": "Six spoons of fresh snow peas, five thick slabs of blue cheese, and maybe a snack for her brother Bob."
+  },
+  "p262": {
+   "gender": "F",
+   "accent": "Scottish",
+   "region": "Edinburgh",
+   "text": "Six spoons of fresh snow peas, five thick slabs of blue cheese, and maybe a snack for her brother Bob."
+  },
+  "p316": {
+   "gender": "M",
+   "accent": "Canadian",
+   "region": "Alberta",
+   "text": "Six spoons of fresh snow peas, five thick slabs of blue cheese, and maybe a snack for her brother Bob."
+  },
+  "p304": {
+   "gender": "M",
+   "accent": "NorthernIrish",
+   "region": "Belfast",
+   "text": "Six spoons of fresh snow peas, five thick slabs of blue cheese, and maybe a snack for her brother Bob."
+  },
+  "p238": {
+   "gender": "F",
+   "accent": "NorthernIrish",
+   "region": "Belfast",
+   "text": "Six spoons of fresh snow peas, five thick slabs of blue cheese, and maybe a snack for her brother Bob."
+  },
+  "p374": {
+   "gender": "M",
+   "accent": "Australian",
+   "region": "English",
+   "text": "Six spoons of fresh snow peas, five thick slabs of blue cheese, and maybe a snack for her brother Bob."
+  },
+  "p255": {
+   "gender": "M",
+   "accent": "Scottish",
+   "region": "Galloway",
+   "text": "Six spoons of fresh snow peas, five thick slabs of blue cheese, and maybe a snack for her brother Bob."
+  },
+  "p295": {
+   "gender": "F",
+   "accent": "Irish",
+   "region": "Dublin",
+   "text": "Six spoons of fresh snow peas, five thick slabs of blue cheese, and maybe a snack for her brother Bob."
+  },
+  "p246": {
+   "gender": "M",
+   "accent": "Scottish",
+   "region": "Selkirk",
+   "text": "Six spoons of fresh snow peas, five thick slabs of blue cheese, and maybe a snack for her brother Bob."
+  },
+  "p227": {
+   "gender": "M",
+   "accent": "English",
+   "region": "Cumbria",
+   "text": "Six spoons of fresh snow peas, five thick slabs of blue cheese, and maybe a snack for her brother Bob."
+  },
+  "p364": {
+   "gender": "M",
+   "accent": "Irish",
+   "region": "Donegal",
+   "text": "Six spoons of fresh snow peas, five thick slabs of blue cheese, and maybe a snack for her brother Bob."
+  },
+  "p343": {
+   "gender": "F",
+   "accent": "Canadian",
+   "region": "Alberta",
+   "text": "Six spoons of fresh snow peas, five thick slabs of blue cheese, and maybe a snack for her brother Bob."
+  },
+  "p264": {
+   "gender": "F",
+   "accent": "Scottish",
+   "region": "West Lothian",
+   "text": "Six spoons of fresh snow peas, five thick slabs of blue cheese, and maybe a snack for her brother Bob."
+  },
+  "p270": {
+   "gender": "M",
+   "accent": "English",
+   "region": "Yorkshire",
+   "text": "Six spoons of fresh snow peas, five thick slabs of blue cheese, and maybe a snack for her brother Bob."
+  },
+  "p341": {
+   "gender": "F",
+   "accent": "American",
+   "region": "Ohio",
+   "text": "Six spoons of fresh snow peas, five thick slabs of blue cheese, and maybe a snack for her brother Bob."
+  },
+  "p268": {
+   "gender": "F",
+   "accent": "English",
+   "region": "Southern England",
+   "text": "Six spoons of fresh snow peas, five thick slabs of blue cheese, and maybe a snack for her brother Bob."
+  },
+  "p301": {
+   "gender": "F",
+   "accent": "American",
+   "region": "North Carolina",
+   "text": "Six spoons of fresh snow peas, five thick slabs of blue cheese, and maybe a snack for her brother Bob."
+  },
+  "p271": {
+   "gender": "M",
+   "accent": "Scottish",
+   "region": "Fife",
+   "text": "Six spoons of fresh snow peas, five thick slabs of blue cheese, and maybe a snack for her brother Bob."
+  },
+  "p245": {
+   "gender": "M",
+   "accent": "Irish",
+   "region": "Dublin",
+   "text": "Six spoons of fresh snow peas, five thick slabs of blue cheese, and maybe a snack for her brother Bob."
+  },
+  "p323": {
+   "gender": "F",
+   "accent": "SouthAfrican",
+   "region": "Pretoria",
+   "text": "Six spoons of fresh snow peas, five thick slabs of blue cheese, and maybe a snack for her brother Bob."
+  },
+  "p293": {
+   "gender": "F",
+   "accent": "NorthernIrish",
+   "region": "Belfast",
+   "text": "Six spoons of fresh snow peas, five thick slabs of blue cheese, and maybe a snack for her brother Bob."
+  },
+  "p306": {
+   "gender": "F",
+   "accent": "American",
+   "region": "New York",
+   "text": "Six spoons of fresh snow peas, five thick slabs of blue cheese, and maybe a snack for her brother Bob."
+  },
+  "p310": {
+   "gender": "F",
+   "accent": "American",
+   "region": "Tennessee",
+   "text": "Six spoons of fresh snow peas, five thick slabs of blue cheese, and maybe a snack for her brother Bob."
+  },
+  "p297": {
+   "gender": "F",
+   "accent": "American",
+   "region": "New York",
+   "text": "Six spoons of fresh snow peas, five thick slabs of blue cheese, and maybe a snack for her brother Bob."
+  },
+  "p265": {
+   "gender": "F",
+   "accent": "Scottish",
+   "region": "Ross",
+   "text": "Six spoons of fresh snow peas, five thick slabs of blue cheese, and maybe a snack for her brother Bob."
+  },
+  "p233": {
+   "gender": "F",
+   "accent": "English",
+   "region": "Staffordshire",
+   "text": "Six spoons of fresh snow peas, five thick slabs of blue cheese, and maybe a snack for her brother Bob."
+  },
+  "p335": {
+   "gender": "F",
+   "accent": "NewZealand",
+   "region": "English",
+   "text": "Six spoons of fresh snow peas, five thick slabs of blue cheese, and maybe a snack for her brother Bob."
+  },
+  "p329": {
+   "gender": "F",
+   "accent": "American",
+   "region": "",
+   "text": "Six spoons of fresh snow peas, five thick slabs of blue cheese, and maybe a snack for her brother Bob."
+  },
+  "p300": {
+   "gender": "F",
+   "accent": "American",
+   "region": "California",
+   "text": "Six spoons of fresh snow peas, five thick slabs of blue cheese, and maybe a snack for her brother Bob."
+  },
+  "p228": {
+   "gender": "F",
+   "accent": "English",
+   "region": "Southern England",
+   "text": "Six spoons of fresh snow peas, five thick slabs of blue cheese, and maybe a snack for her brother Bob."
+  },
+  "p248": {
+   "gender": "F",
+   "accent": "Indian",
+   "region": "",
+   "text": "Six spoons of fresh snow peas, five thick slabs of blue cheese, and maybe a snack for her brother Bob."
+  },
+  "s5": {
+   "gender": "F",
+   "accent": "British",
+   "region": "",
+   "text": "Six spoons of fresh snow peas, five thick slabs of blue cheese, and maybe a snack for her brother Bob."
+  },
+  "p313": {
+   "gender": "F",
+   "accent": "Irish",
+   "region": "County Down",
+   "text": "Six spoons of fresh snow peas, five thick slabs of blue cheese, and maybe a snack for her brother Bob."
+  }
+ }
+}
