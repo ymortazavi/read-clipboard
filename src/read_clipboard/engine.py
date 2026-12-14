@@ -250,6 +250,8 @@ class Synthesizer(threading.Thread):
         self.wake = threading.Event()
         self.stop = False
         self.error: str | None = None
+        # Sticky count of failed segments; .error only shows the latest one.
+        self.failures = 0
 
     def run(self) -> None:
         while not self.stop:
@@ -301,6 +303,7 @@ class Synthesizer(threading.Thread):
         except Exception as e:  # network / server failure: mark & move on
             seg.error = str(e)
             self.error = f"TTS error: {e}"
+            self.failures += 1
         seg.end = clip.length
         clip.next_seg = idx + 1
         if clip.next_seg >= len(clip.segments):

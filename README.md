@@ -1,6 +1,7 @@
 # read-clipboard
 
 TUI that watches the macOS clipboard and reads new copies aloud through a streaming TTS server.
+There is also a `say` command for reading arbitrary text from the command line.
 
 ```sh
 # one-time: start the local Drama 3 server (see ../fishdrama3/README.md)
@@ -26,6 +27,18 @@ with the reference length; `--ref-seconds` trims it into a temp file for a quick
 The server is expected to stream raw 16-bit mono PCM (`response_format: "pcm"`).
 Drama 3 outputs 44.1 kHz and sends no `x-audio-sample-rate` header, which is the
 `--sample-rate` default; override it for servers that differ.
+
+## `say` — the same voice from the command line
+
+```sh
+uv run say "Hello from the command line."   # blocks until playback finishes
+pbpaste | uv run say                        # or pipe text in
+uv run say --speed 1.5 --ref-seconds 6 "faster, shorter start"
+```
+
+It shares every flag above (`--url`, `--model`, `--ref-audio`, …) with the TUI, plays at
+`--speed` with pitch preserved, and exits non-zero if any sentence fails to synthesize.
+Inside the venv it shadows macOS's own `say`.
 
 ## Controls (mouse works everywhere)
 
