@@ -54,6 +54,10 @@ A custom `--ref-audio file.wav` overrides the named voice; a `.txt` beside it is
 its transcript (`--ref-text` overrides). The model's time to first audio grows with the
 reference length; `--ref-seconds N` trims any reference into a temp file for a quicker start.
 
+Inside the TUI, `v` (or the 🗣 button) opens a filterable picker — type to narrow by name,
+gender, accent or region, enter to choose. The new voice applies to every clip that has not
+started synthesizing; clips already playing or prefetched keep the voice they started with.
+
 VCTK references: CSTR VCTK Corpus (Yamagishi, Veaux & MacDonald, University of Edinburgh
 CSTR, 2019, doi:10.7488/ds/2645), via the `sanchit-gandhi/vctk` Hugging Face dataset.
 
@@ -70,6 +74,7 @@ CSTR, 2019, doi:10.7488/ds/2645), via the `sanchit-gandhi/vctk` Hugging Face dat
 | Read clipboard now | | `r` |
 | Watch clipboard on/off | 👁 button | `w` |
 | New copies interrupt vs queue | ⚡ button | `i` |
+| Change voice mid-session | 🗣 button | `v` |
 
 Text is split into sentences; each is streamed from the server (`stream: true`, `streaming_interval: 0.32`,
 raw 44.1 kHz PCM, played at 44.1 kHz) and played as it arrives. Speed change is done locally with WSOLA time-stretching, so it applies instantly

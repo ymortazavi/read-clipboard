@@ -20,10 +20,14 @@ NO_REFERENCE = frozenset({"", "none", "random"})
 
 @dataclass(frozen=True)
 class Voice:
-    name: str             # "maya" or a VCTK speaker id like "p284"
-    ref_audio: Path       # WAV to clone from
-    ref_text: str | None  # its exact transcript; Drama 3 requires one
-    summary: str          # one line for --list-voices
+    name: str                # "maya", "none", or a VCTK speaker id like "p284"
+    ref_audio: Path | None   # WAV to clone from; None = clone nobody
+    ref_text: str | None     # its exact transcript; Drama 3 requires one
+    summary: str             # one line for --list-voices
+
+
+# The "clone nobody" choice: the model invents a voice per sentence.
+NONE_VOICE = Voice("none", None, None, "random voice per sentence")
 
 
 @lru_cache(maxsize=1)
@@ -42,6 +46,10 @@ def default_voice() -> Voice:
                  "bundled default")
 
 
+def _vctk_voice(name: str, entry: dict) -> Voice:
+    return Voice(name, _VCTK_DIR / f"{name}.wav", entry["text"], _summary(entry))
+
+
 def lookup(name: str) -> Voice | None:
     """Resolve a --voice name (case-insensitive); None if unknown."""
     name = name.lower()
@@ -50,7 +58,16 @@ def lookup(name: str) -> Voice | None:
     entry = _vctk_speakers().get(name)
     if entry is None or not (_VCTK_DIR / f"{name}.wav").is_file():
         return None
-    return Voice(name, _VCTK_DIR / f"{name}.wav", entry["text"], _summary(entry))
+    return _vctk_voice(name, entry)
+
+
+def all_voices() -> list[Voice]:
+    """Every selectable voice: the default, then "none", then the VCTK roster."""
+    out = [default_voice(), NONE_VOICE]
+    for name, entry in _vctk_speakers().items():
+        if (_VCTK_DIR / f"{name}.wav").is_file():
+            out.append(_vctk_voice(name, entry))
+    return out
 
 
 def suggestions(name: str) -> list[str]:

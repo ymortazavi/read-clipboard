@@ -136,6 +136,9 @@ class Clip:
     length: int = 0  # valid samples in _buf
     next_seg: int = 0  # next segment to synthesize
     done: bool = False
+    # (ref_audio, ref_text), frozen when synthesis starts, so switching the
+    # voice mid-session never mixes two voices inside one clip. None: not started.
+    voice: tuple[str | None, str | None] | None = None
     lock: threading.Lock = field(default_factory=threading.Lock)
 
     @classmethod
@@ -197,6 +200,8 @@ class TTSConfig:
     ref_audio: str | None = None
     # Exact transcript of the reference; Drama 3 requires one alongside ref_audio.
     ref_text: str | None = None
+    # Trim any reference to its first N seconds (faster time to first audio).
+    ref_seconds: float | None = None
     # Caps the frames of one generation chunk (mlx-audio calls it max_tokens).
     max_tokens: int = 4000
     # Sent as a Bearer token when set.
@@ -272,6 +277,10 @@ class Synthesizer(threading.Thread):
         idx = clip.next_seg
         seg = clip.segments[idx]
         seg.start = clip.length
+        # Freeze the clip's voice at first synthesis: later config changes (the
+        # TUI voice picker) only affect clips that have not started yet.
+        if clip.voice is None:
+            clip.voice = (self.cfg.ref_audio, self.cfg.ref_text)
         body = {
             "model": self.cfg.model,
             "input": seg.text,
@@ -281,10 +290,10 @@ class Synthesizer(threading.Thread):
             "streaming_interval": self.cfg.streaming_interval,
             "max_tokens": self.cfg.max_tokens,
         }
-        if self.cfg.ref_audio:
-            body["ref_audio"] = self.cfg.ref_audio
-        if self.cfg.ref_text:
-            body["ref_text"] = self.cfg.ref_text
+        if clip.voice[0]:
+            body["ref_audio"] = clip.voice[0]
+        if clip.voice[1]:
+            body["ref_text"] = clip.voice[1]
         req = _request(self.cfg, body)
         try:
             # Generous timeout: a cold server loads the ~22 GB model on the first request.
