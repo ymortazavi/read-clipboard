@@ -34,11 +34,13 @@ Drama 3 outputs 44.1 kHz and sends no `x-audio-sample-rate` header, which is the
 uv run say "Hello from the command line."   # blocks until playback finishes
 pbpaste | uv run say                        # or pipe text in
 uv run say --speed 1.5 --ref-seconds 6 "faster, shorter start"
+uv run say --output take.wav "Render to a file instead of playing."
 ```
 
 It shares every flag above (`--url`, `--model`, `--ref-audio`, …) with the TUI, plays at
 `--speed` with pitch preserved, and exits non-zero if any sentence fails to synthesize.
-Inside the venv it shadows macOS's own `say`.
+`--output` renders the native-speed take to a 16-bit WAV and plays nothing (`--speed` is
+playback-only). Inside the venv it shadows macOS's own `say`.
 
 ## Controls (mouse works everywhere)
 

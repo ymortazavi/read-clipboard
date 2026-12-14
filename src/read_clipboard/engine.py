@@ -162,6 +162,15 @@ class Clip:
                 return np.zeros(0, np.float32)
             return self._buf[start:end].copy()
 
+    def write_wav(self, path: str | Path) -> None:
+        """Write the synthesized audio so far as a 16-bit mono WAV."""
+        with wave.open(str(path), "wb") as w:
+            w.setnchannels(1)
+            w.setsampwidth(2)
+            w.setframerate(SAMPLE_RATE)
+            pcm = np.clip(self._buf[: self.length], -1.0, 1.0)
+            w.writeframes((pcm * 32767).astype("<i2").tobytes())
+
     def segment_at(self, pos: int) -> int:
         for i, s in enumerate(self.segments):
             if s.start is not None and s.end is not None and s.start <= pos < s.end:
