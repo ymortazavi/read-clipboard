@@ -2,17 +2,21 @@
 
 from __future__ import annotations
 
+import base64
+import io
 import json
 import re
 import threading
 import time
 import urllib.request
+import wave
 from dataclasses import dataclass, field
+from pathlib import Path
 
 import numpy as np
 import sounddevice as sd
 
-SAMPLE_RATE = 44100
+SAMPLE_RATE = 48000  # playback rate; matches the server, so no resampling
 
 
 # --------------------------------------------------------------------------- text
@@ -178,13 +182,56 @@ class Clip:
 
 @dataclass
 class TTSConfig:
-    url: str = "http://192.0.2.1/v1/audio/speech"
-    model: str = "fishaudio/drama-3"
+    url: str = "http://192.0.2.1/voxcpm2/v1/audio/speech"
+    model: str = "voxcpm2"
     voice: str = "default"
-    ref_audio: str | None = "file:///voices/ltr_4446.wav"
-    ref_text: str | None = "<transcript of ltr_4446.wav>"
+    ref_audio: str | None = None
+    ref_text: str | None = None
     # Server default caps output at ~23s of audio, truncating long sentences.
     max_new_tokens: int = 4000
+    # Sent as a Bearer token when set.
+    api_key: str | None = None
+    # PCM rate assumed when the server sends no x-audio-sample-rate header.
+    sample_rate: int = 48000
+
+
+def _request(cfg: TTSConfig, body: dict) -> urllib.request.Request:
+    req = urllib.request.Request(
+        cfg.url, data=json.dumps(body).encode(), headers={"Content-Type": "application/json"}
+    )
+    if cfg.api_key:
+        req.add_header("Authorization", f"Bearer {cfg.api_key}")
+    return req
+
+
+DEFAULT_VOICE = Path(__file__).parent / "voices" / "maya.wav"
+
+
+def ref_from_file(path: Path, seconds: float | None = None) -> str:
+    """Turn a WAV file into the data URL the server takes as ref_audio.
+
+    The file is sent untouched unless `seconds` trims it (16-bit PCM only): the
+    server's time to first audio grows with the length of the reference."""
+    data = path.read_bytes()
+    if seconds:
+        with wave.open(str(path), "rb") as w:
+            rate, channels, width = w.getframerate(), w.getnchannels(), w.getsampwidth()
+            if width != 2:
+                raise ValueError(f"{path}: trimming needs a 16-bit PCM WAV")
+            total = w.getnframes()
+            keep = min(total, int(seconds * rate))
+            x = np.frombuffer(w.readframes(keep), dtype="<i2").reshape(-1, channels).astype(np.float32)
+        if keep < total:
+            fade = min(keep, int(0.05 * rate))  # avoid a click at the cut
+            x[keep - fade:] *= np.linspace(1, 0, fade, dtype=np.float32)[:, None]
+            buf = io.BytesIO()
+            with wave.open(buf, "wb") as w:
+                w.setnchannels(channels)
+                w.setsampwidth(2)
+                w.setframerate(rate)
+                w.writeframes(x.astype("<i2").tobytes())
+            data = buf.getvalue()
+    return "data:audio/wav;base64," + base64.b64encode(data).decode()
 
 
 class Synthesizer(threading.Thread):
@@ -225,14 +272,10 @@ class Synthesizer(threading.Thread):
             body["ref_audio"] = self.cfg.ref_audio
         if self.cfg.ref_text:
             body["ref_text"] = self.cfg.ref_text
-        req = urllib.request.Request(
-            self.cfg.url,
-            data=json.dumps(body).encode(),
-            headers={"Content-Type": "application/json"},
-        )
+        req = _request(self.cfg, body)
         try:
             with urllib.request.urlopen(req, timeout=60) as r:
-                rate = int(r.headers.get("x-audio-sample-rate", SAMPLE_RATE))
+                rate = int(r.headers.get("x-audio-sample-rate", self.cfg.sample_rate))
                 leftover = b""
                 while True:
                     chunk = r.read1(16384)
@@ -270,7 +313,7 @@ def _resample(x: np.ndarray, src: int, dst: int) -> np.ndarray:
 class Player:
     """Plays a Clip through sounddevice with pitch-preserving speed (WSOLA)."""
 
-    N = 2048  # frame size (~46ms)
+    N = 2048  # frame size (~43ms)
     HS = N // 2  # synthesis hop
     TOL = 512  # search tolerance (samples)
 
