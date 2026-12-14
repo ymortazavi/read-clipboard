@@ -10,6 +10,7 @@ from pathlib import Path
 
 from .cli import add_tts_args, load_dotenv, tts_config
 from .engine import SAMPLE_RATE, Clip, Player, Synthesizer, TTSConfig
+from .voices import listing
 
 
 def _synthesize(clip: Clip, cfg: TTSConfig) -> Synthesizer:
@@ -66,6 +67,9 @@ def main() -> None:
     ap.add_argument("--output", metavar="FILE.WAV",
                     help="render to a WAV file instead of playing (native speed)")
     a = ap.parse_args()
+    if a.list_voices:
+        print(listing())
+        return
 
     text = " ".join(a.text) if a.text else ("" if sys.stdin.isatty() else sys.stdin.read())
     clip = Clip.from_text(text)
