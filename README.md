@@ -8,6 +8,7 @@ There is also a `say` command for reading arbitrary text from the command line.
 cd ../fishdrama3 && .venv/bin/python -m mlx_audio.server --host 127.0.0.1 --port 8000
 
 uv run read-clipboard                       # defaults to the local mlx-audio server
+uv run read-clipboard --voice p284          # read as a bundled VCTK speaker (see Voices)
 uv run read-clipboard --url http://host:port/v1/audio/speech --model other-model
 uv run read-clipboard --ref-audio my-voice.wav --ref-text "..."   # clone a different voice
 uv run read-clipboard --ref-seconds 6           # trim the reference: faster start
@@ -16,13 +17,7 @@ uv run read-clipboard --ref-seconds 6           # trim the reference: faster sta
 The first request after a server start is slow: the ~22 GB model loads into memory once,
 then stays warm. `TTS_API_KEY` in `.env` (or `--api-key`) adds a Bearer token for servers that want one.
 
-Each sentence is its own request, and without reference audio the model invents a new voice every time.
-So the bundled `voices/maya.wav` is sent as `ref_audio` with every request, and its transcript
-(`voices/maya.txt`) as `ref_text` — Drama 3 requires the exact transcript next to a reference.
-The rule generalizes: a `.txt` next to the `--ref-audio` WAV is used as its transcript
-(`--ref-text` overrides, `--ref-text ''` sends none). The model's time to first audio grows
-with the reference length; `--ref-seconds` trims it into a temp file for a quicker start.
-`--ref-audio ''` turns the reference off.
+Each sentence is its own request, read in the voice `--voice` names (see Voices below).
 
 The server is expected to stream raw 16-bit mono PCM (`response_format: "pcm"`).
 Drama 3 outputs 44.1 kHz and sends no `x-audio-sample-rate` header, which is the
@@ -41,6 +36,26 @@ It shares every flag above (`--url`, `--model`, `--ref-audio`, …) with the TUI
 `--speed` with pitch preserved, and exits non-zero if any sentence fails to synthesize.
 `--output` renders the native-speed take to a 16-bit WAV and plays nothing (`--speed` is
 playback-only). Inside the venv it shadows macOS's own `say`.
+
+## Voices
+
+`--voice NAME` picks who reads every sentence (default: `maya`); `--list-voices` shows the
+roster — maya plus 109 VCTK speakers with gender, accent and region:
+
+```sh
+uv run say --voice p284 "Ah, so it's the Scottish one talking."
+uv run read-clipboard --voice p225
+```
+
+Drama 3 clones a voice from a reference clip plus its exact transcript, and each bundled
+voice ships both (WAVs under `voices/`, transcripts in `voices/vctk.json`). `--voice none`
+(or `''`) turns the reference off — without one the model invents a new voice per sentence.
+A custom `--ref-audio file.wav` overrides the named voice; a `.txt` beside it is used as
+its transcript (`--ref-text` overrides). The model's time to first audio grows with the
+reference length; `--ref-seconds N` trims any reference into a temp file for a quicker start.
+
+VCTK references: CSTR VCTK Corpus (Yamagishi, Veaux & MacDonald, University of Edinburgh
+CSTR, 2019, doi:10.7488/ds/2645), via the `sanchit-gandhi/vctk` Hugging Face dataset.
 
 ## Controls (mouse works everywhere)
 

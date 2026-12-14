@@ -217,9 +217,6 @@ def _request(cfg: TTSConfig, body: dict) -> urllib.request.Request:
     return req
 
 
-DEFAULT_VOICE = Path(__file__).parent / "voices" / "maya.wav"
-
-
 def ref_path(path: Path, seconds: float | None = None) -> str:
     """Return the ref_audio the local server takes: a WAV file path.
 

@@ -17,6 +17,7 @@ from textual.widgets import Button, Footer, Header, Label, ListItem, ListView, S
 
 from .cli import add_tts_args, load_dotenv, tts_config
 from .engine import SAMPLE_RATE, Clip, Player, Synthesizer, TTSConfig
+from .voices import listing
 
 
 def fmt(samples: float) -> str:
@@ -398,4 +399,8 @@ def main() -> None:
     load_dotenv()
     ap = argparse.ArgumentParser(description="Read the clipboard aloud via a streaming TTS server.")
     add_tts_args(ap)
-    ReaderApp(tts_config(ap.parse_args())).run(mouse=True)
+    a = ap.parse_args()
+    if a.list_voices:
+        print(listing())
+        return
+    ReaderApp(tts_config(a)).run(mouse=True)
