@@ -2,10 +2,9 @@
 
 from __future__ import annotations
 
-import base64
-import io
 import json
 import re
+import tempfile
 import threading
 import time
 import urllib.request
@@ -16,7 +15,7 @@ from pathlib import Path
 import numpy as np
 import sounddevice as sd
 
-SAMPLE_RATE = 48000  # playback rate; matches the server, so no resampling
+SAMPLE_RATE = 44100  # playback rate; Drama 3's native output rate, so no resampling
 
 
 # --------------------------------------------------------------------------- text
@@ -182,17 +181,22 @@ class Clip:
 
 @dataclass
 class TTSConfig:
-    url: str = "http://192.0.2.1/voxcpm2/v1/audio/speech"
-    model: str = "voxcpm2"
+    url: str = "http://127.0.0.1:8000/v1/audio/speech"
+    model: str = "mlx-community/fish-audio-drama-3-4bit"
     voice: str = "default"
+    # Local path of a WAV to clone; the server reads it from disk.
     ref_audio: str | None = None
+    # Exact transcript of the reference; Drama 3 requires one alongside ref_audio.
     ref_text: str | None = None
-    # Server default caps output at ~23s of audio, truncating long sentences.
-    max_new_tokens: int = 4000
+    # Caps the frames of one generation chunk (mlx-audio calls it max_tokens).
+    max_tokens: int = 4000
     # Sent as a Bearer token when set.
     api_key: str | None = None
     # PCM rate assumed when the server sends no x-audio-sample-rate header.
-    sample_rate: int = 48000
+    sample_rate: int = 44100
+    # Audio seconds per streamed chunk. The mlx-audio server defaults to 2.0,
+    # which is far too coarse for live playback; the model itself wants ~0.32.
+    streaming_interval: float = 0.32
 
 
 def _request(cfg: TTSConfig, body: dict) -> urllib.request.Request:
@@ -207,31 +211,32 @@ def _request(cfg: TTSConfig, body: dict) -> urllib.request.Request:
 DEFAULT_VOICE = Path(__file__).parent / "voices" / "maya.wav"
 
 
-def ref_from_file(path: Path, seconds: float | None = None) -> str:
-    """Turn a WAV file into the data URL the server takes as ref_audio.
+def ref_path(path: Path, seconds: float | None = None) -> str:
+    """Return the ref_audio the local server takes: a WAV file path.
 
-    The file is sent untouched unless `seconds` trims it (16-bit PCM only): the
-    server's time to first audio grows with the length of the reference."""
-    data = path.read_bytes()
-    if seconds:
-        with wave.open(str(path), "rb") as w:
-            rate, channels, width = w.getframerate(), w.getnchannels(), w.getsampwidth()
-            if width != 2:
-                raise ValueError(f"{path}: trimming needs a 16-bit PCM WAV")
-            total = w.getnframes()
-            keep = min(total, int(seconds * rate))
-            x = np.frombuffer(w.readframes(keep), dtype="<i2").reshape(-1, channels).astype(np.float32)
-        if keep < total:
-            fade = min(keep, int(0.05 * rate))  # avoid a click at the cut
-            x[keep - fade:] *= np.linspace(1, 0, fade, dtype=np.float32)[:, None]
-            buf = io.BytesIO()
-            with wave.open(buf, "wb") as w:
-                w.setnchannels(channels)
-                w.setsampwidth(2)
-                w.setframerate(rate)
-                w.writeframes(x.astype("<i2").tobytes())
-            data = buf.getvalue()
-    return "data:audio/wav;base64," + base64.b64encode(data).decode()
+    The server reads the file from disk, so no upload happens — unless `seconds`
+    trims it (16-bit PCM only) into a temp file, because the model's time to
+    first audio grows with the length of the reference."""
+    if not seconds:
+        return str(path)
+    with wave.open(str(path), "rb") as w:
+        rate, channels, width = w.getframerate(), w.getnchannels(), w.getsampwidth()
+        if width != 2:
+            raise ValueError(f"{path}: trimming needs a 16-bit PCM WAV")
+        total = w.getnframes()
+        keep = min(total, int(seconds * rate))
+        x = np.frombuffer(w.readframes(keep), dtype="<i2").reshape(-1, channels).astype(np.float32)
+    if keep < total:
+        fade = min(keep, int(0.05 * rate))  # avoid a click at the cut
+        x[keep - fade:] *= np.linspace(1, 0, fade, dtype=np.float32)[:, None]
+    trimmed = tempfile.NamedTemporaryFile(prefix="read-clipboard-ref-", suffix=".wav", delete=False)
+    with wave.open(trimmed.name, "wb") as w:
+        w.setnchannels(channels)
+        w.setsampwidth(2)
+        w.setframerate(rate)
+        w.writeframes(x.astype("<i2").tobytes())
+    trimmed.close()
+    return trimmed.name
 
 
 class Synthesizer(threading.Thread):
@@ -265,8 +270,8 @@ class Synthesizer(threading.Thread):
             "voice": self.cfg.voice,
             "response_format": "pcm",
             "stream": True,
-            "stream_format": "audio",
-            "max_new_tokens": self.cfg.max_new_tokens,
+            "streaming_interval": self.cfg.streaming_interval,
+            "max_tokens": self.cfg.max_tokens,
         }
         if self.cfg.ref_audio:
             body["ref_audio"] = self.cfg.ref_audio
@@ -274,7 +279,8 @@ class Synthesizer(threading.Thread):
             body["ref_text"] = self.cfg.ref_text
         req = _request(self.cfg, body)
         try:
-            with urllib.request.urlopen(req, timeout=60) as r:
+            # Generous timeout: a cold server loads the ~22 GB model on the first request.
+            with urllib.request.urlopen(req, timeout=300) as r:
                 rate = int(r.headers.get("x-audio-sample-rate", self.cfg.sample_rate))
                 leftover = b""
                 while True:
@@ -313,7 +319,7 @@ def _resample(x: np.ndarray, src: int, dst: int) -> np.ndarray:
 class Player:
     """Plays a Clip through sounddevice with pitch-preserving speed (WSOLA)."""
 
-    N = 2048  # frame size (~43ms)
+    N = 2048  # frame size (~46ms)
     HS = N // 2  # synthesis hop
     TOL = 512  # search tolerance (samples)
 
