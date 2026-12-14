@@ -1,7 +1,7 @@
 [project]
 name = "read-clipboard"
 version = "0.1.0"
-description = "Add your description here"
+description = "TUI + say CLI that reads the macOS clipboard (or any text) aloud through a streaming TTS server"
 readme = "README.md"
 authors = [
     { name = "Yousof Mortazavi", email = "yousof@gmail.com" }
