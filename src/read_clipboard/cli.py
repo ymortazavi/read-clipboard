@@ -51,7 +51,8 @@ def add_tts_args(ap: argparse.ArgumentParser) -> None:
 
 def tts_config(a: argparse.Namespace) -> TTSConfig:
     cfg = TTSConfig(url=a.url, model=a.model, voice=a.voice, max_tokens=a.max_tokens,
-                    api_key=a.api_key or None, sample_rate=a.sample_rate)
+                    api_key=a.api_key or None, sample_rate=a.sample_rate,
+                    ref_seconds=a.ref_seconds)
     if a.ref_audio is not None:
         # An explicit --ref-audio wins over the named voice's reference.
         ref = Path(a.ref_audio).expanduser()
@@ -63,11 +64,14 @@ def tts_config(a: argparse.Namespace) -> TTSConfig:
                 cfg.ref_text = transcript.read_text().strip() if transcript.is_file() else None
             else:
                 cfg.ref_text = a.ref_text or None
+            cfg.voice = "custom"
         else:
             cfg.ref_audio = a.ref_audio or None
             cfg.ref_text = a.ref_text or None
+            cfg.voice = "none" if not cfg.ref_audio else "custom"
         return cfg
     if a.voice.lower() in NO_REFERENCE:
+        cfg.voice = "none"
         return cfg  # no reference: the model invents a voice per sentence
     voice = lookup(a.voice)
     if voice is None:
@@ -76,4 +80,5 @@ def tts_config(a: argparse.Namespace) -> TTSConfig:
         raise SystemExit(f"unknown voice {a.voice!r}{hint}; see --list-voices")
     cfg.ref_audio = ref_path(voice.ref_audio, a.ref_seconds)
     cfg.ref_text = a.ref_text or voice.ref_text
+    cfg.voice = voice.name
     return cfg

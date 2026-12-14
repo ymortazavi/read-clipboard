@@ -16,8 +16,9 @@ from textual.reactive import reactive
 from textual.widgets import Button, Footer, Header, Label, ListItem, ListView, Static
 
 from .cli import add_tts_args, load_dotenv, tts_config
-from .engine import SAMPLE_RATE, Clip, Player, Synthesizer, TTSConfig
-from .voices import listing
+from .engine import SAMPLE_RATE, Clip, Player, Synthesizer, TTSConfig, ref_path
+from .picker import VoicePicker
+from .voices import Voice, listing
 
 
 def fmt(samples: float) -> str:
@@ -125,6 +126,7 @@ class ReaderApp(App):
         Binding("r", "read_now", "Read clipboard"),
         Binding("w", "toggle_watch", "Watch on/off"),
         Binding("i", "toggle_interrupt", "Interrupt/Queue"),
+        Binding("v", "voice", "Voice"),
         Binding("q", "quit", "Quit"),
     ]
 
@@ -162,6 +164,7 @@ class ReaderApp(App):
                     yield FastButton("−", id="slower", tooltip="Slower (-)")
                     yield Static("1.00x", id="speed")
                     yield FastButton("+", id="faster", tooltip="Faster (+)")
+                    yield FastButton("🗣", id="voice", tooltip="Change voice (v)")
                     yield FastButton("👁 Watch", id="watch", tooltip="Toggle clipboard watching (w)")
                     yield FastButton("⚡ Interrupt", id="interrupt", tooltip="New copies: play now vs queue (i)")
         yield Footer()
@@ -173,6 +176,7 @@ class ReaderApp(App):
         self.set_interval(0.7, self._poll_clipboard)
         self.set_interval(0.1, self._refresh_ui)
         self._sync_toggle_buttons()
+        self._sync_voice_button()
 
     def on_unmount(self) -> None:
         self.synth.stop = True
@@ -315,6 +319,43 @@ class ReaderApp(App):
         it.label = "⚡ Interrupt" if self.interrupt else "☰ Queue"
         it.variant = "warning" if self.interrupt else "default"
 
+    def _sync_voice_button(self) -> None:
+        self.query_one("#voice", Button).label = f"🗣 {self.cfg.voice}"
+
+    def action_voice(self) -> None:
+        self.push_screen(VoicePicker(self.cfg.voice), self._apply_voice)
+
+    def _apply_voice(self, voice: Voice | None) -> None:
+        """Adopt a voice picked in the TUI.
+
+        Clips that already started synthesizing keep the voice they froze
+        with; clips that have not started pick up the new config by
+        themselves. Queued clips whose audio was already synthesized are
+        rebuilt so they are not heard in the old voice."""
+        if voice is None:  # dismissed
+            return
+        if voice.ref_audio is None:
+            self.cfg.ref_audio = self.cfg.ref_text = None
+        else:
+            self.cfg.ref_audio = ref_path(voice.ref_audio, self.cfg.ref_seconds)
+            self.cfg.ref_text = voice.ref_text
+        self.cfg.voice = voice.name
+        with self.clip_lock:
+            i = self.clips.index(self.current_clip) if self.current_clip in self.clips else -1
+            history = self.query_one("#history", ListView)
+            for j in range(i + 1, len(self.clips)):
+                old = self.clips[j]
+                if old.voice is None:
+                    continue  # never started: adopts the new config on its own
+                fresh = Clip.from_text(old.text)
+                self.clips[j] = fresh
+                for item in history.children:
+                    if isinstance(item, ClipItem) and item.clip is old:
+                        item.clip = fresh
+        self._sync_voice_button()
+        self.synth.wake.set()
+        self.notify(f"Voice: {voice.name}", timeout=2)
+
     @on(Button.Pressed)
     def _button(self, event: Button.Pressed) -> None:
         {
@@ -327,6 +368,7 @@ class ReaderApp(App):
             "faster": lambda: self.action_speed(0.1),
             "watch": self.action_toggle_watch,
             "interrupt": self.action_toggle_interrupt,
+            "voice": self.action_voice,
         }[event.button.id]()
 
     @on(ListView.Selected, "#history")
