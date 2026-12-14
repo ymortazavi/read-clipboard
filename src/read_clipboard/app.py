@@ -17,7 +17,7 @@ from textual.events import Click, MouseScrollDown, MouseScrollUp
 from textual.reactive import reactive
 from textual.widgets import Button, Footer, Header, Label, ListItem, ListView, Static
 
-from .engine import SAMPLE_RATE, Clip, Player, Synthesizer, DEFAULT_VOICE, TTSConfig, ref_from_file
+from .engine import SAMPLE_RATE, Clip, Player, Synthesizer, DEFAULT_VOICE, TTSConfig, ref_path
 
 
 def fmt(samples: float) -> str:
@@ -416,21 +416,32 @@ def main() -> None:
     ap.add_argument("--model", default=d.model)
     ap.add_argument("--voice", default=d.voice)
     ap.add_argument("--ref-audio", default=str(DEFAULT_VOICE),
-                    help="WAV file (or data URL) to clone the voice from; '' for a random voice per sentence")
+                    help="WAV file to clone the voice from; '' for a random voice per sentence. "
+                         "A sibling .txt is used as its transcript (Drama 3 requires one)")
     ap.add_argument("--ref-seconds", type=float, default=None,
                     help="use only the first N seconds of the reference file (faster start)")
-    ap.add_argument("--ref-text", default=d.ref_text, help="'' to disable")
-    ap.add_argument("--max-new-tokens", type=int, default=d.max_new_tokens,
-                    help="per-sentence audio token cap (server default truncates at ~23s)")
+    ap.add_argument("--ref-text", default=None,
+                    help="exact transcript of the reference ('' to send none; "
+                         "default: the reference's sibling .txt)")
+    ap.add_argument("--max-tokens", type=int, default=d.max_tokens,
+                    help="audio frame cap per generation chunk")
     ap.add_argument("--api-key", default=os.environ.get("TTS_API_KEY"),
                     help="Bearer token (default: $TTS_API_KEY)")
     ap.add_argument("--sample-rate", type=int, default=d.sample_rate,
                     help="PCM rate assumed when the server does not report one")
     a = ap.parse_args()
-    cfg = TTSConfig(a.url, a.model, a.voice, None, a.ref_text or None, a.max_new_tokens,
-                    a.api_key or None, a.sample_rate)
-    if a.ref_audio and Path(a.ref_audio).expanduser().is_file():
-        cfg.ref_audio = ref_from_file(Path(a.ref_audio).expanduser(), a.ref_seconds)
+    cfg = TTSConfig(url=a.url, model=a.model, voice=a.voice, max_tokens=a.max_tokens,
+                    api_key=a.api_key or None, sample_rate=a.sample_rate)
+    ref = Path(a.ref_audio).expanduser() if a.ref_audio else None
+    if ref is not None and ref.is_file():
+        cfg.ref_audio = ref_path(ref, a.ref_seconds)
+        # Drama 3 needs the reference's transcript; a sibling .txt provides it.
+        if a.ref_text is None:
+            transcript = ref.with_suffix(".txt")
+            cfg.ref_text = transcript.read_text().strip() if transcript.is_file() else None
+        else:
+            cfg.ref_text = a.ref_text or None
     else:
         cfg.ref_audio = a.ref_audio or None
+        cfg.ref_text = a.ref_text or None
     ReaderApp(cfg).run(mouse=True)

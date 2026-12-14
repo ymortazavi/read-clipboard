@@ -3,20 +3,29 @@
 TUI that watches the macOS clipboard and reads new copies aloud through a streaming TTS server.
 
 ```sh
-echo 'TTS_API_KEY=sk-...' > .env           # Bearer token; .env is gitignored, env var overrides
-uv run read-clipboard                       # defaults to the voxcpm2 streaming route on 192.0.2.1
+# one-time: start the local Drama 3 server (see ../fishdrama3/README.md)
+cd ../fishdrama3 && .venv/bin/python -m mlx_audio.server --host 127.0.0.1 --port 8000
+
+uv run read-clipboard                       # defaults to the local mlx-audio server
 uv run read-clipboard --url http://host:port/v1/audio/speech --model other-model
-uv run read-clipboard --ref-audio my-voice.wav   # clone a different voice
+uv run read-clipboard --ref-audio my-voice.wav --ref-text "..."   # clone a different voice
 uv run read-clipboard --ref-seconds 6           # trim the reference: faster start
 ```
 
-Each sentence is its own request, and without reference audio the model invents a new voice every time.
-So the bundled `voices/maya.wav` is sent as `ref_audio` with every request. The server's time to first audio
-grows with the reference length (about 1.5s for the full 14s clip, about 0.5s for 6s); `--ref-seconds` trades
-cloning material for a quicker start. `--ref-audio ''` turns the reference off.
+The first request after a server start is slow: the ~22 GB model loads into memory once,
+then stays warm. `TTS_API_KEY` in `.env` (or `--api-key`) adds a Bearer token for servers that want one.
 
-The server is expected to stream raw 16-bit mono PCM. If it sends no `x-audio-sample-rate` header,
-`--sample-rate` (default 48000) is assumed.
+Each sentence is its own request, and without reference audio the model invents a new voice every time.
+So the bundled `voices/maya.wav` is sent as `ref_audio` with every request, and its transcript
+(`voices/maya.txt`) as `ref_text` — Drama 3 requires the exact transcript next to a reference.
+The rule generalizes: a `.txt` next to the `--ref-audio` WAV is used as its transcript
+(`--ref-text` overrides, `--ref-text ''` sends none). The model's time to first audio grows
+with the reference length; `--ref-seconds` trims it into a temp file for a quicker start.
+`--ref-audio ''` turns the reference off.
+
+The server is expected to stream raw 16-bit mono PCM (`response_format: "pcm"`).
+Drama 3 outputs 44.1 kHz and sends no `x-audio-sample-rate` header, which is the
+`--sample-rate` default; override it for servers that differ.
 
 ## Controls (mouse works everywhere)
 
@@ -32,6 +41,6 @@ The server is expected to stream raw 16-bit mono PCM. If it sends no `x-audio-sa
 | Watch clipboard on/off | 👁 button | `w` |
 | New copies interrupt vs queue | ⚡ button | `i` |
 
-Text is split into sentences; each is streamed from the server (`stream: true, stream_format: "audio"`, raw 48 kHz PCM, played at 48 kHz)
-and played as it arrives. Speed change is done locally with WSOLA time-stretching, so it applies instantly
+Text is split into sentences; each is streamed from the server (`stream: true`, `streaming_interval: 0.32`,
+raw 44.1 kHz PCM, played at 44.1 kHz) and played as it arrives. Speed change is done locally with WSOLA time-stretching, so it applies instantly
 and rewinding never re-requests audio. The current clip is synthesized first, and the next queued clip is prefetched.
